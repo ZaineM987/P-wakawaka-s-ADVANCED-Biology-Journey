@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pīwakawaka's Advanced Biology Journey</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Advanced Typography: Fraunces for organic headings, Nunito for highly readable child-friendly text -->
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Nunito', sans-serif; 
+            background-color: #ecfdf5; /* Emerald-50 */
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            width: 100%; height: 100%;
+            overflow: hidden; 
+            touch-action: none; 
+            user-select: none; 
+            -webkit-user-select: none; 
+        }
+        
+        h1, h2, h3, .serif-heading {
+            font-family: 'Fraunces', serif;
+        }
+        
+        .nature-grid {
+            background-image: 
+                radial-gradient(rgba(16, 185, 129, 0.1) 2px, transparent 2px),
+                radial-gradient(rgba(16, 185, 129, 0.1) 2px, transparent 2px);
+            background-size: 60px 60px;
+            background-position: 0 0, 30px 30px;
+            z-index: 0;
+        }
+
+        .animate-float { animation: float 4s ease-in-out infinite; transform-origin: bottom center; }
+        @keyframes float { 0% { transform: translateY(0px) scale(1) rotate(-1deg); } 50% { transform: translateY(-12px) scale(1.02) rotate(1deg); } 100% { transform: translateY(0px) scale(1) rotate(-1deg); } }
+        
+        .animate-bounce-fast { animation: bounce-fast 0.6s infinite; }
+        @keyframes bounce-fast { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+        
+        .animate-pulse-glow { animation: pulse-glow 2.5s infinite alternate; }
+        @keyframes pulse-glow { 0% { box-shadow: 0 0 15px rgba(52, 211, 153, 0.4); } 100% { box-shadow: 0 0 35px rgba(16, 185, 129, 0.7); } }
+        
+        .game-btn { box-shadow: 0 6px 0px rgba(0,0,0,0.15); transition: all 0.1s cubic-bezier(0.4, 0, 0.2, 1); }
+        .game-btn:active:not(:disabled) { transform: translateY(6px) !important; box-shadow: 0 0px 0px rgba(0,0,0,0.15) !important; }
+        .level-locked { filter: grayscale(100%) opacity(0.6); pointer-events: none; }
+        
+        .error-shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shake { 10%, 90% { transform: translate3d(-2px, 0, 0); } 20%, 80% { transform: translate3d(4px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-8px, 0, 0); } 40%, 60% { transform: translate3d(8px, 0, 0); } }
+        
+        .screen-container { transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.5s ease-in-out; }
+        .slide-in-right { transform: translateX(0%); opacity: 1; pointer-events: auto; }
+        .slide-out-left { transform: translateX(-100%); opacity: 0; pointer-events: none; }
+        .slide-out-right { transform: translateX(100%); opacity: 0; pointer-events: none; }
+        
+        .particle { position: absolute; pointer-events: none; animation: pop 0.9s cubic-bezier(0.25, 1, 0.5, 1) forwards; z-index: 100; font-size: 2rem; }
+        @keyframes pop { 0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; } 100% { transform: translate(var(--tx), var(--ty)) scale(1.5) rotate(var(--rot)); opacity: 0; } }
+        
+        .star-filled { filter: grayscale(0%) opacity(1) drop-shadow(0 0 6px #f59e0b); transform: scale(1.15); transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .star-empty { filter: grayscale(100%) opacity(0.4); transform: scale(0.9); transition: all 0.3s; }
+        
+        /* Mobile Scroll System - Ensuring content is never trapped off-screen */
+        .scroll-area { 
+            -webkit-overflow-scrolling: touch; 
+            overscroll-behavior-y: contain; 
+            touch-action: pan-y !important; 
+            overflow-y: auto;
+            overflow-x: hidden;
+            height: 100%;
+        }
+
+        .scroll-area::-webkit-scrollbar { width: 10px; }
+        .scroll-area::-webkit-scrollbar-track { background: rgba(16, 185, 129, 0.1); border-radius: 10px; }
+        .scroll-area::-webkit-scrollbar-thumb { background: rgba(16, 185, 129, 0.5); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
+        
+        .tts-active { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.5); border-color: #f59e0b !important; transform: scale(1.02); transition: all 0.3s ease-in-out; }
+        
+        .speech-bubble { position: relative; }
+        .speech-bubble::after { content: ''; position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); border-width: 20px 20px 0; border-style: solid; border-color: white transparent transparent transparent; display: block; width: 0; z-index: 1; }
+        .speech-bubble::before { content: ''; position: absolute; bottom: -28px; left: 50%; transform: translateX(-50%); border-width: 26px 26px 0; border-style: solid; border-color: #6ee7b7 transparent transparent transparent; display: block; width: 0; z-index: 0; }
+        
+        .nature-element { position: absolute; opacity: 0.6; animation: drift linear infinite; pointer-events: none; z-index: 0; font-size: 3rem; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1)); }
+        @keyframes drift { from { transform: translateX(-20vw) rotate(0deg); } to { transform: translateX(120vw) rotate(360deg); } }
+        
+        .natural-sun { position: absolute; top: 8%; right: 12%; width: 120px; height: 120px; background: #fbbf24; border-radius: 50%; box-shadow: 0 0 80px #fcd34d, 0 0 150px rgba(251, 191, 36, 0.5); animation: pulse-sun 5s infinite alternate; pointer-events: none; z-index: 0; }
+        @keyframes pulse-sun { 0% { transform: scale(1); box-shadow: 0 0 60px #fbbf24; } 100% { transform: scale(1.05); box-shadow: 0 0 100px #fcd34d; } }
+        
+        .tree-sway { display: inline-block; animation: sway 5s ease-in-out infinite alternate; transform-origin: bottom center; }
+        @keyframes sway { 0% { transform: rotate(-4deg); } 100% { transform: rotate(4deg); } }
+        
+        #level-visual div { font-size: 4.5rem !important; line-height: 1 !important; }
+        @media (min-width: 640px) { #level-visual div { font-size: 7rem !important; } }
+    </style>
+</head>
+<body>
+
+    <!-- Organic Forest Background -->
+    <div class="absolute inset-0 pointer-events-none overflow-hidden nature-grid">
+        <div class="natural-sun"></div>
+        <div class="nature-element" style="top: 15%; animation-duration: 45s; font-size: 4rem;">🍃</div>
+        <div class="nature-element" style="top: 35%; animation-duration: 60s; animation-delay: -20s; font-size: 3rem;">🌸</div>
+        <div class="nature-element" style="top: 55%; animation-duration: 50s; animation-delay: -10s; font-size: 5rem;">🦋</div>
+        <div class="absolute bottom-0 w-full h-1/2 bg-gradient-to-t from-emerald-200 to-transparent opacity-50"></div>
+        <div class="absolute bottom-6 left-6 text-8xl tree-sway opacity-90 drop-shadow-xl">🌿</div>
+        <div class="absolute bottom-2 right-10 text-9xl tree-sway opacity-90 drop-shadow-xl" style="animation-delay: -2s;">🌳</div>
+    </div>
+
+    <!-- Animal SVGs -->
+    <template id="svg-piwakawaka"><svg viewBox="0 0 100 100" class="w-32 h-32 sm:w-48 sm:h-48 drop-shadow-2xl"><path d="M40,55 C40,40 50,30 65,30 C75,30 80,40 75,55 C70,70 50,75 40,55 Z" fill="#8B5A2B"/><path d="M60,35 C70,35 75,45 70,55 Z" fill="#4A3020"/><ellipse cx="55" cy="50" rx="15" ry="10" fill="#E6DCC8"/><path d="M75,45 L85,42 L78,50 Z" fill="#333"/><circle cx="65" cy="40" r="3" fill="#000"/><circle cx="66" cy="39" r="1" fill="#fff"/><path d="M45,55 C20,40 10,60 15,80 C30,70 45,75 55,65 Z" fill="#A08060"/><path d="M15,80 C25,85 45,85 55,75" fill="none" stroke="#fff" stroke-width="2"/><path d="M50,70 L45,85 M55,70 L55,85" stroke="#333" stroke-width="2"/></svg></template>
+    <template id="svg-kekeno"><svg viewBox="0 0 100 100" class="w-32 h-32 sm:w-48 sm:h-48 drop-shadow-2xl"><path d="M10,85 C30,95 70,95 80,70 C90,40 75,20 60,25 C50,28 45,45 35,55 C20,70 10,70 10,85 Z" fill="#4a4441"/><path d="M40,70 C50,85 70,80 60,65 Z" fill="#302c2a"/><circle cx="65" cy="35" r="3" fill="#000"/><circle cx="80" cy="32" r="4" fill="#1a1a1a"/><path d="M82,35 L95,40 M82,38 L93,45" stroke="#000" stroke-width="1.5" stroke-linecap="round"/></svg></template>
+    <template id="svg-kiwi"><svg viewBox="0 0 100 100" class="w-32 h-32 sm:w-48 sm:h-48 drop-shadow-2xl"><path d="M40,75 L40,90 M35,90 L45,90 M60,75 L60,90 M55,90 L65,90" stroke="#d97736" stroke-width="4" stroke-linecap="round"/><ellipse cx="50" cy="55" rx="35" ry="25" fill="#5c4033"/><circle cx="25" cy="45" r="15" fill="#5c4033"/><path d="M12,50 Q5,65 2,80" stroke="#e8c39e" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="20" cy="42" r="2.5" fill="#000"/></svg></template>
+    <template id="svg-huntaway"><svg viewBox="0 0 100 100" class="w-32 h-32 sm:w-48 sm:h-48 drop-shadow-2xl"><path d="M30,90 L30,50 C30,30 50,30 60,35 C75,40 85,50 85,70 L85,90 Z" fill="#111111"/><path d="M60,65 C75,65 85,75 85,90 L60,90 Z" fill="#c47029"/><circle cx="55" cy="40" r="4" fill="#c47029"/><path d="M75,55 C85,55 85,65 85,70 C75,70 70,65 75,55 Z" fill="#c47029"/><path d="M35,35 C25,45 25,60 35,55 Z" fill="#111111"/><circle cx="85" cy="55" r="3" fill="#000"/><circle cx="65" cy="45" r="2.5" fill="#fff"/><circle cx="66" cy="45" r="1.5" fill="#000"/></svg></template>
+    <template id="svg-kea"><svg viewBox="0 0 100 100" class="w-32 h-32 sm:w-48 sm:h-48 drop-shadow-2xl"><path d="M40,80 L40,90 M55,80 L55,90" stroke="#333" stroke-width="4" stroke-linecap="round"/><path d="M20,60 L5,85 L25,75 Z" fill="#4d5e3c"/><ellipse cx="45" cy="55" rx="25" ry="30" fill="#5e6b45"/><path d="M35,45 C50,45 65,70 45,80 Z" fill="#5e6b45"/><path d="M40,55 C55,55 60,70 45,75 Z" fill="#d95e16"/><circle cx="60" cy="35" r="18" fill="#5e6b45"/><path d="M75,30 C90,30 90,50 80,55 C85,45 80,40 75,40 Z" fill="#4a4a4a"/><circle cx="65" cy="32" r="2.5" fill="#000"/><circle cx="55" cy="40" r="4" fill="#d95e16" opacity="0.6"/></svg></template>
+    <template id="svg-whio"><svg viewBox="0 0 100 100" class="w-32 h-32 sm:w-48 sm:h-48 drop-shadow-2xl"><ellipse cx="50" cy="60" rx="35" ry="25" fill="#5A6B7C"/><circle cx="75" cy="40" r="15" fill="#5A6B7C"/><path d="M70,55 Q80,80 40,85 Z" fill="#8B4513"/><path d="M85,35 Q98,40 88,45 Z" fill="#E6DCC8"/><circle cx="78" cy="35" r="2.5" fill="#000"/></svg></template>
+    <template id="svg-tui"><svg viewBox="0 0 100 100" class="w-32 h-32 sm:w-48 sm:h-48 drop-shadow-2xl"><path d="M30,80 Q50,90 65,70 Q75,40 60,30 Q40,30 30,50 Z" fill="#1A2B3C"/><circle cx="55" cy="60" r="6" fill="#FFF" filter="drop-shadow(0 2px 2px rgba(0,0,0,0.3))"/><circle cx="65" cy="35" r="2" fill="#000"/><path d="M68,32 Q85,35 68,40 Z" fill="#111"/></svg></template>
+    <template id="svg-ruru"><svg viewBox="0 0 100 100" class="w-32 h-32 sm:w-48 sm:h-48 drop-shadow-2xl"><ellipse cx="50" cy="65" rx="30" ry="25" fill="#5C4033"/><circle cx="50" cy="35" r="22" fill="#4A3020"/><circle cx="40" cy="35" r="8" fill="#F4C430"/><circle cx="60" cy="35" r="8" fill="#F4C430"/><circle cx="40" cy="35" r="3" fill="#000"/><circle cx="60" cy="35" r="3" fill="#000"/><path d="M45,45 L55,45 L50,55 Z" fill="#111"/></svg></template>
+    <template id="svg-takahe"><svg viewBox="0 0 100 100" class="w-32 h-32 sm:w-48 sm:h-48 drop-shadow-2xl"><ellipse cx="45" cy="60" rx="35" ry="30" fill="#204070"/><ellipse cx="70" cy="40" rx="15" ry="18" fill="#204070"/><path d="M80,30 Q95,45 80,55 Z" fill="#C03030"/><circle cx="75" cy="35" r="2.5" fill="#000"/><path d="M35,80 L35,95 M55,80 L55,95" stroke="#C03030" stroke-width="4"/></svg></template>
+    <template id="svg-kakapo"><svg viewBox="0 0 100 100" class="w-32 h-32 sm:w-48 sm:h-48 drop-shadow-2xl"><ellipse cx="50" cy="55" rx="35" ry="40" fill="#557B3E"/><circle cx="50" cy="35" r="20" fill="#759A4E"/><path d="M45,40 L55,40 L50,50 Z" fill="#B0A080"/><circle cx="42" cy="32" r="2" fill="#000"/><circle cx="58" cy="32" r="2" fill="#000"/><path d="M15,55 Q5,70 15,85" stroke="#446130" stroke-width="3" fill="none"/></svg></template>
+
+    <!-- Mobile-Optimized Top Controls -->
+    <div class="absolute top-2 sm:top-4 right-2 sm:right-4 z-[60] flex gap-2 sm:gap-4 pointer-events-auto">
+        <button id="btn-educator" class="game-btn bg-amber-500 hover:bg-amber-400 text-white rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center text-xl sm:text-3xl border-2 sm:border-4 border-white shadow-lg" title="Educator Notes">🌿</button>
+        <button id="btn-music" class="game-btn bg-emerald-500 hover:bg-emerald-400 text-white rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center text-xl sm:text-3xl border-2 sm:border-4 border-white shadow-lg">🎵</button>
+        <button id="btn-speech" class="game-btn bg-sky-500 hover:bg-sky-400 text-white rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center text-xl sm:text-3xl border-2 sm:border-4 border-white shadow-lg">🔊</button>
+    </div>
+
+    <!-- MAIN HUB SCREEN -->
+    <div id="screen-hub" class="screen-container slide-in-right absolute inset-0 flex flex-col items-center pt-20 pb-4 z-20 pointer-events-none">
+        <div class="bg-white/95 p-6 sm:p-8 rounded-3xl shadow-2xl border-4 border-emerald-300 mb-6 text-center max-w-3xl mx-4 z-10 shrink-0 mt-4 sm:mt-0 relative overflow-hidden pointer-events-auto">
+            <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-emerald-400 via-amber-400 to-sky-400"></div>
+            <h1 class="text-3xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-700 to-sky-700 mb-3 drop-shadow-sm serif-heading">Pīwakawaka's Advanced Biology Journey</h1>
+            <p class="text-emerald-800 text-lg sm:text-2xl font-bold" id="hub-instruction">Kia ora! Let's explore the beautiful, living world of Biology!</p>
+        </div>
+        <div id="map-nodes" class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 relative z-10 w-full max-w-5xl px-4 overflow-y-auto scroll-area flex-1 min-h-0 pb-32 sm:pb-12 pointer-events-auto"></div>
+    </div>
+
+    <!-- LEVEL PLAY SCREEN -->
+    <div id="screen-level" class="screen-container slide-out-right absolute inset-0 flex flex-col z-10 pt-20 sm:pt-24 pointer-events-none">
+        
+        <!-- QA Fix: Flex-col on mobile to prevent collision with right side buttons -->
+        <div class="absolute top-2 sm:top-4 left-2 sm:left-4 z-50 flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4 pointer-events-auto max-w-[60%]">
+            <button id="btn-back" class="game-btn bg-rose-500 hover:bg-rose-400 text-white rounded-full px-5 py-2 sm:px-8 sm:py-3 font-black text-base sm:text-2xl border-2 sm:border-4 border-white whitespace-nowrap shadow-lg font-bold">⬅️ Map</button>
+            <div id="level-progress" class="bg-white/95 rounded-full px-3 sm:px-5 py-2 sm:py-3 flex items-center gap-1 sm:gap-2 shadow-lg border-2 border-emerald-300 min-h-[36px] sm:min-h-[52px]"></div>
+        </div>
+
+        <div class="relative flex-1 min-h-0 flex flex-col items-center justify-start p-4 sm:p-8 overflow-y-auto scroll-area z-10 w-full pointer-events-auto" id="level-playarea">
+            <div class="flex flex-col items-center justify-center w-full relative shrink-0 max-w-4xl mx-auto">
+                <div id="instruction-box" class="speech-bubble bg-white p-6 sm:p-10 rounded-3xl shadow-xl border-8 border-emerald-200 text-center w-full mb-8 sm:mb-12 transition-all duration-300 z-20">
+                    <p id="level-instruction" class="text-2xl sm:text-4xl font-black text-slate-800 leading-snug serif-heading"></p>
+                </div>
+                <div id="level-character" class="mb-4 z-10 transform scale-90 sm:scale-125 origin-bottom filter drop-shadow-2xl"></div>
+                <div id="level-visual" class="bg-white/95 p-6 sm:p-8 rounded-full shadow-lg border-4 border-emerald-100 font-black text-gray-800 text-center flex items-center justify-center min-w-[120px] min-h-[120px] mb-8 sm:mb-10 transition-transform duration-200 animate-pulse-glow"></div>
+            </div>
+            
+            <div id="level-options" class="flex flex-col w-full max-w-3xl gap-4 sm:gap-6 shrink-0 mt-auto px-2"></div>
+            
+            <!-- Robust VH Spacer to ensure buttons are never cut off by mobile screen bottoms -->
+            <div class="w-full h-[40vh] shrink-0 pointer-events-none"></div>
+        </div>
+        
+        <div id="loading-overlay" class="absolute inset-0 bg-emerald-900/60 backdrop-blur-md z-[55] hidden flex-col items-center justify-center transition-opacity duration-300 opacity-0 pointer-events-auto">
+            <div class="text-7xl animate-spin mb-6">🌿</div>
+            <h3 class="text-4xl font-black text-emerald-100 bg-emerald-800/90 px-10 py-4 rounded-full shadow-2xl border-4 border-emerald-400 serif-heading">Growing Knowledge...</h3>
+        </div>
+    </div>
+
+    <!-- SUCCESS MODAL -->
+    <div id="modal-success" class="absolute inset-0 bg-slate-900/60 flex items-center justify-center z-[70] hidden backdrop-blur-md pointer-events-auto">
+        <div class="bg-white p-8 sm:p-12 rounded-3xl shadow-2xl border-8 border-amber-400 text-center max-w-md mx-4 transform transition-transform scale-90" id="success-box">
+            <div class="text-8xl mb-6 animate-bounce">🌻</div>
+            <h2 class="text-4xl font-black text-amber-600 mb-4 serif-heading" id="success-title">Ka pai! Super smart!</h2>
+            <p class="text-2xl font-bold text-slate-700 mb-8" id="success-msg">Concept Learned! Level Complete!</p>
+            <button id="btn-next" class="game-btn bg-emerald-500 hover:bg-emerald-400 text-white font-black text-3xl py-5 px-10 rounded-full border-4 border-white w-full shadow-lg">Next Discovery!</button>
+        </div>
+    </div>
+
+    <!-- FINALE MODAL -->
+    <div id="modal-finale" class="absolute inset-0 bg-slate-900/80 flex items-center justify-center z-[70] hidden backdrop-blur-md pointer-events-auto">
+        <div class="bg-white p-8 sm:p-12 rounded-3xl shadow-2xl border-8 border-sky-500 text-center max-w-lg mx-4 transform transition-transform scale-90 relative overflow-hidden" id="finale-box">
+            <div class="absolute inset-0 nature-grid opacity-30 pointer-events-none"></div>
+            <div class="text-9xl mb-6 animate-bounce relative z-10">🌍🌱👑</div>
+            <h2 class="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-sky-600 mb-4 relative z-10 serif-heading">Tino Pai Rawa Atu!</h2>
+            <p class="text-2xl font-bold text-slate-700 mb-8 relative z-10">You completed the Advanced Biology Journey! You are a brilliant Kaitiaki (Guardian)!</p>
+            <button id="btn-restart" class="game-btn bg-sky-600 hover:bg-sky-500 text-white font-black text-3xl py-5 px-10 rounded-full border-4 border-white w-full shadow-xl relative z-10">Start New Journey</button>
+        </div>
+    </div>
+
+    <!-- EDUCATOR MODAL -->
+    <div id="modal-educator" class="absolute inset-0 bg-slate-900/60 flex items-center justify-center z-[80] hidden backdrop-blur-md pointer-events-auto">
+        <div class="bg-white p-6 sm:p-10 rounded-3xl shadow-2xl border-8 border-amber-500 max-w-3xl mx-4 transform transition-transform scale-90 max-h-[90vh] overflow-y-auto" id="educator-box">
+            <h2 class="text-4xl font-black text-amber-700 mb-6 text-center serif-heading">Educator Notes: Biology & Pedagogy</h2>
+            <div class="text-slate-800 space-y-5 mb-8 text-base sm:text-xl font-medium">
+                <p>This application integrates <strong>50 Advanced Biology Concepts</strong> designed to gently introduce the beautiful world of living systems to 4-to-6-year-olds.</p>
+                <p>It utilizes <strong>Cognitive Load Theory (CLT)</strong> to make advanced natural science concepts accessible:</p>
+                <ul class="list-disc pl-8 space-y-3 font-bold">
+                    <li><strong>Minimizing Extraneous Load:</strong> Interfaces use a clean, organic palette with large, highly legible *Nunito* and *Fraunces* fonts. The deep vertical scrolling ensures robust mobile interaction.</li>
+                    <li><strong>Managing Intrinsic Load:</strong> Complex biological ideas (e.g., DNA, cellular structure, ecosystems, homeostasis) are translated into highly relatable metaphors (recipe books, puzzle pieces, magic scabs).</li>
+                    <li><strong>Modality Effect:</strong> The Text-to-Speech (TTS) auditory channel offloads reading demands, ensuring maximum engagement.</li>
+                </ul>
+            </div>
+            <button id="btn-close-educator" class="game-btn bg-amber-600 hover:bg-amber-500 text-white font-black text-2xl py-4 px-8 rounded-full border-4 border-white w-full text-center shadow-lg">Knowledge Absorbed!</button>
+        </div>
+    </div>
+
+    <script>
+        const GameState = { unlockedLevel: 1, currentLevelObj: null, currentScreen: 'hub', currentQuestionIndex: 0 };
+
+        const SoundManager = {
+            isMusicPlaying: false, initialized: false, bgMusic: null, bgParts: [], uiSynth: null, fxSynth: null, errorSynth: null,
+            init() {
+                if(this.initialized) return;
+                
+                this.uiSynth = new Tone.Synth({ oscillator: { type: "sine" }, envelope: { attack: 0.01, decay: 0.1, sustain: 0, release: 0.1 }}).toDestination();
+                this.uiSynth.volume.value = -12;
+                
+                this.fxSynth = new Tone.PolySynth(Tone.Synth, { oscillator: { type: "triangle" }, envelope: { attack: 0.05, decay: 0.3, sustain: 0.2, release: 1 }}).toDestination();
+                this.fxSynth.volume.value = -10;
+                
+                this.errorSynth = new Tone.MembraneSynth({ pitchDecay: 0.05, octaves: 2, oscillator: { type: "sine" }, envelope: { attack: 0.01, decay: 0.3, sustain: 0, release: 0.2 }}).toDestination();
+                this.errorSynth.volume.value = -8;
+                
+                // Softer, more organic background music
+                this.bgMusic = new Tone.Synth({ oscillator: { type: "sine" }, envelope: { attack: 0.1, decay: 0.3, sustain: 0.3, release: 1 }}).toDestination();
+                this.bgMusic.volume.value = -25;
+                
+                const melodies = [
+                    [{"time": "0:0:0", "note": "C4", "dur": "4n"}, {"time": "0:1:0", "note": "E4", "dur": "4n"}, {"time": "0:2:0", "note": "G4", "dur": "2n"}],
+                    [{"time": "0:0:0", "note": "D4", "dur": "4n"}, {"time": "0:1:0", "note": "F4", "dur": "4n"}, {"time": "0:2:0", "note": "A4", "dur": "2n"}],
+                ];
+
+                this.bgParts = melodies.map(mel => {
+                    const part = new Tone.Part((time, value) => {
+                        this.bgMusic.triggerAttackRelease(value.note, value.dur, time);
+                    }, mel);
+                    part.loop = true; part.loopEnd = "1m"; return part;
+                });
+
+                Tone.Transport.loop = true; Tone.Transport.loopEnd = "8m";
+                
+                this.bgParts[0].start("0m").stop("4m");
+                this.bgParts[1].start("4m").stop("8m");
+
+                Tone.Transport.bpm.value = 90; // Slower, calmer tempo for nature theme
+
+                this.initialized = true;
+            },
+            playClick() { if(this.isMusicPlaying && Tone.context && Tone.context.state === 'running') this.uiSynth.triggerAttackRelease("G5", "32n"); },
+            playSuccess() { 
+                if(this.isMusicPlaying && Tone.context && Tone.context.state === 'running') {
+                    const now = Tone.now();
+                    this.fxSynth.triggerAttackRelease(["C4", "E4", "G4", "C5"], "8n", now);
+                } 
+            },
+            playError() { if(this.isMusicPlaying && Tone.context && Tone.context.state === 'running') this.errorSynth.triggerAttackRelease("C2", "8n"); },
+            async toggleMusic() {
+                if(!this.initialized) { await Tone.start(); this.init(); }
+                const btn = document.getElementById('btn-music');
+                if (this.isMusicPlaying) { Tone.Transport.pause(); btn.classList.replace('bg-emerald-600', 'bg-emerald-500'); this.isMusicPlaying = false; } 
+                else { Tone.Transport.start(); btn.classList.replace('bg-emerald-500', 'bg-emerald-600'); this.isMusicPlaying = true; }
+            }
+        };
+
+        let currentVoice = null;
+        function loadVoices() {
+            const voices = window.speechSynthesis.getVoices();
+            currentVoice = voices.find(v => v.lang.startsWith('en') && (v.name.includes('Female') || v.name.includes('Samantha')));
+            if (!currentVoice) currentVoice = voices.find(v => v.lang.startsWith('en'));
+        }
+        window.speechSynthesis.onvoiceschanged = loadVoices; loadVoices();
+
+        const levelsData = [
+            { id: 1, title: "1. The Seed: Basics 1", icon: "🌱", subject: "What is Biology?", characterId: "svg-piwakawaka", questions: [
+                { instruction: "What is Biology?", visualHTML: `<div class="text-8xl">🔎</div>`, options: ["The study of every single thing that is alive", "The study of shiny rocks", "The study of loud cars"], correctAnswer: "The study of every single thing that is alive", successMsg: "Ka pai! It is the study of everything alive and growing." },
+                { instruction: "Who studies biology?", visualHTML: `<div class="text-8xl">👩‍🔬</div>`, options: ["A curious nature detective called a Biologist", "A sleeping dog", "A baker making cakes"], correctAnswer: "A curious nature detective called a Biologist", successMsg: "Yes! A Biologist is a nature detective." },
+                { instruction: "Is a rock alive?", visualHTML: `<div class="text-8xl">🪨</div>`, options: ["No, a rock just sits there, but a frog is alive!", "Yes, rocks can jump", "Only on rainy days"], correctAnswer: "No, a rock just sits there, but a frog is alive!", successMsg: "Awesome! Frogs are alive, rocks are not." },
+                { instruction: "How do we know something is alive?", visualHTML: `<div class="text-8xl">📈</div>`, options: ["Because it grows bigger, changes, and has babies!", "Because it is heavy", "Because it is loud"], correctAnswer: "Because it grows bigger, changes, and has babies!", successMsg: "Great! Living things grow and change." },
+                { instruction: "What do all animals need to do every minute?", visualHTML: `<div class="text-8xl">💨</div>`, options: ["Take big, deep breaths of invisible air!", "Sing a song", "Wear a warm hat"], correctAnswer: "Take big, deep breaths of invisible air!", successMsg: "Perfect! We all need invisible air to breathe." }
+            ]},
+            { id: 2, title: "2. The Seed: Basics 2", icon: "💧", subject: "Needs of Life", characterId: "svg-kekeno", questions: [
+                { instruction: "What happens when a plant or animal is thirsty?", visualHTML: `<div class="text-8xl">🚰</div>`, options: ["They need a drink of clean, fresh water", "They eat a piece of toast", "They go to sleep"], correctAnswer: "They need a drink of clean, fresh water", successMsg: "Ka pai! Clean water keeps us alive." },
+                { instruction: "Why do we eat breakfast?", visualHTML: `<div class="text-8xl">🥞</div>`, options: ["Because food gives living things energy to play and grow", "Because we like the plate", "Because it is cold outside"], correctAnswer: "Because food gives living things energy to play and grow", successMsg: "Yes! Food gives us zooming energy." },
+                { instruction: "Do plants eat sandwiches?", visualHTML: `<div class="text-8xl">🥪</div>`, options: ["No, they make their own food by catching sunshine!", "Yes, they love cheese", "Only on the weekend"], correctAnswer: "No, they make their own food by catching sunshine!", successMsg: "Awesome! Plants are magic sunshine catchers." },
+                { instruction: "Do animals have roots in the dirt?", visualHTML: `<div class="text-8xl">🐾</div>`, options: ["No, animals have legs, wings, or fins to move around", "Yes, they stay in one place", "Only the big animals"], correctAnswer: "No, animals have legs, wings, or fins to move around", successMsg: "Great! Animals love to move and explore." },
+                { instruction: "Are humans animals too?", visualHTML: `<div class="text-8xl">👨‍👩‍👧</div>`, options: ["Yes! We are special animals with big, dreaming brains", "No, we are made of plastic", "No, we are plants"], correctAnswer: "Yes! We are special animals with big, dreaming brains", successMsg: "Perfect! We are a very special kind of animal." }
+            ]},
+            { id: 3, title: "3. Sprout: Growth", icon: "🌿", subject: "Life Cycles", characterId: "svg-kiwi", questions: [
+                { instruction: "What is inside a tiny apple seed?", visualHTML: `<div class="text-8xl">🍎</div>`, options: ["A sleeping baby tree, waiting for water to wake it up!", "A tiny bug", "A piece of candy"], correctAnswer: "A sleeping baby tree, waiting for water to wake it up!", successMsg: "Ka pai! Seeds are like sleeping babies." },
+                { instruction: "How does a tree drink water?", visualHTML: `<div class="text-8xl">🌳</div>`, options: ["It uses long, underground roots like giant drinking straws", "It uses a cup", "It catches rain in a bucket"], correctAnswer: "It uses long, underground roots like giant drinking straws", successMsg: "Yes! Roots are amazing drinking straws." },
+                { instruction: "What do leaves do?", visualHTML: `<div class="text-8xl">🍃</div>`, options: ["They reach up like little green hands to catch warm sunshine", "They make a loud noise", "They sweep the dirt"], correctAnswer: "They reach up like little green hands to catch warm sunshine", successMsg: "Awesome! Leaves love the warm sun." },
+                { instruction: "What happens to a caterpillar?", visualHTML: `<div class="text-8xl">🐛</div>`, options: ["It wraps in a sleeping bag and wakes up as a butterfly!", "It turns into a frog", "It stays a caterpillar forever"], correctAnswer: "It wraps in a sleeping bag and wakes up as a butterfly!", successMsg: "Great! The magic chrysalis makes a butterfly." },
+                { instruction: "How does a frog start its life?", visualHTML: `<div class="text-8xl">🐸</div>`, options: ["As a tiny swimming tadpole that magically grows jumping legs!", "As a flying bird", "As a green rock"], correctAnswer: "As a tiny swimming tadpole that magically grows jumping legs!", successMsg: "Perfect! From swimming tadpole to jumping frog." }
+            ]},
+            { id: 4, title: "4. Sprout: Homes", icon: "🏕️", subject: "Habitats", characterId: "svg-huntaway", questions: [
+                { instruction: "What is a Habitat?", visualHTML: `<div class="text-8xl">🏡</div>`, options: ["It is nature's word for a cozy home, like a forest or ocean", "It is a type of hat", "It is a fast car"], correctAnswer: "It is nature's word for a cozy home, like a forest or ocean", successMsg: "Ka pai! Every animal has a cozy habitat." },
+                { instruction: "Why does a polar bear have such thick fur?", visualHTML: `<div class="text-8xl">🐻‍❄️</div>`, options: ["Because it adapted to wear a cozy winter coat in the snow", "Because it forgot to cut its hair", "Because it likes to be heavy"], correctAnswer: "Because it adapted to wear a cozy winter coat in the snow", successMsg: "Yes! The perfect coat for freezing snow." },
+                { instruction: "How do fish breathe underwater?", visualHTML: `<div class="text-8xl">🐟</div>`, options: ["They have special filters on their cheeks called gills!", "They hold their breath all day", "They use a snorkel"], correctAnswer: "They have special filters on their cheeks called gills!", successMsg: "Awesome! Gills are underwater breathing magic." },
+                { instruction: "Why are some bugs perfectly green?", visualHTML: `<div class="text-8xl">🦗</div>`, options: ["So they can play hide-and-seek on a leaf to stay safe", "Because they ate green paint", "Because they are sick"], correctAnswer: "So they can play hide-and-seek on a leaf to stay safe", successMsg: "Great! This is called camouflage." },
+                { instruction: "Do all animals sleep at night?", visualHTML: `<div class="text-8xl">🦉</div>`, options: ["No, some animals like owls wake up in the dark to play!", "Yes, the forest is perfectly quiet", "Only if they have a bed"], correctAnswer: "No, some animals like owls wake up in the dark to play!", successMsg: "Perfect! Nocturnal animals love the nighttime." }
+            ]},
+            { id: 5, title: "5. Sprout: Energy", icon: "⚡", subject: "Food Chains", characterId: "svg-kea", questions: [
+                { instruction: "Does a cow eat meat?", visualHTML: `<div class="text-8xl">🐄</div>`, options: ["No, cows are herbivores, which means they only eat plants", "Yes, they love sausages", "Only on their birthday"], correctAnswer: "No, cows are herbivores, which means they only eat plants", successMsg: "Ka pai! Herbivores love yummy green plants." },
+                { instruction: "Does a lion eat salad?", visualHTML: `<div class="text-8xl">🦁</div>`, options: ["No, lions are carnivores, which means they only eat meat", "Yes, they love carrots", "They eat ice cream"], correctAnswer: "No, lions are carnivores, which means they only eat meat", successMsg: "Yes! Carnivores are meat eaters." },
+                { instruction: "What do bears and humans eat?", visualHTML: `<div class="text-8xl">🐻</div>`, options: ["We are omnivores, so we eat both plants and meat!", "We only eat grass", "We only eat rocks"], correctAnswer: "We are omnivores, so we eat both plants and meat!", successMsg: "Awesome! Omnivores eat a little bit of everything." },
+                { instruction: "If a bug eats a leaf, and a bird eats the bug, what is that called?", visualHTML: `<div class="text-8xl">🔗</div>`, options: ["A Food Chain! It is how energy gets passed along", "A noisy playground", "A long rope"], correctAnswer: "A Food Chain! It is how energy gets passed along", successMsg: "Great! Energy moves along the food chain." },
+                { instruction: "How do animals explore the world?", visualHTML: `<div class="text-8xl">👃</div>`, options: ["With their five magic senses: seeing, hearing, smelling, tasting, and touching", "By watching television", "By guessing"], correctAnswer: "With their five magic senses: seeing, hearing, smelling, tasting, and touching", successMsg: "Perfect! Our senses tell us what is happening." }
+            ]},
+            { id: 6, title: "6. Sprout: Bodies", icon: "🦴", subject: "Animal Bodies", characterId: "svg-whio", questions: [
+                { instruction: "Can a dog smell better than us?", visualHTML: `<div class="text-8xl">🐕</div>`, options: ["Yes! Their noses are like super-powered smell-detectives", "No, humans smell the best", "Only if it is cooking"], correctAnswer: "Yes! Their noses are like super-powered smell-detectives", successMsg: "Ka pai! Dogs are super smellers." },
+                { instruction: "Why do we get sleepy?", visualHTML: `<div class="text-8xl">😴</div>`, options: ["Because our brain and body need quiet time to rest and fix", "Because the sun goes down", "Because we are bored"], correctAnswer: "Because our brain and body need quiet time to rest and fix", successMsg: "Yes! Sleep is when your body does its fixing." },
+                { instruction: "What happens when you scrape your knee?", visualHTML: `<div class="text-8xl">🩹</div>`, options: ["Your body builds a magic, dry scab to heal the skin all by itself!", "The skin stays broken forever", "You turn into a robot"], correctAnswer: "Your body builds a magic, dry scab to heal the skin all by itself!", successMsg: "Awesome! Your body is a magic healer." },
+                { instruction: "Why do birds fly together in a big group?", visualHTML: `<div class="text-8xl">🦅</div>`, options: ["Because staying with your family and friends keeps you safe", "Because they like to bump into each other", "To block the sun"], correctAnswer: "Because staying with your family and friends keeps you safe", successMsg: "Great! Flocks and herds are very safe." },
+                { instruction: "Why do sharks have sharp teeth and horses have flat teeth?", visualHTML: `<div class="text-8xl">🦈</div>`, options: ["Sharp teeth are for catching, flat teeth are for mashing!", "They go to different dentists", "Because horses like squares"], correctAnswer: "Sharp teeth are for catching, flat teeth are for mashing!", successMsg: "Perfect! Teeth are shaped for the food they eat." }
+            ]},
+            { id: 7, title: "7. Stem: Inner Self", icon: "🧬", subject: "Inside the Body", characterId: "svg-tui", questions: [
+                { instruction: "What is your body made of?", visualHTML: `<div class="text-8xl">🔬</div>`, options: ["Millions and millions of tiny, living puzzle pieces called cells", "Stuffing like a teddy bear", "Water and mud"], correctAnswer: "Millions and millions of tiny, living puzzle pieces called cells", successMsg: "Ka pai! You are made of tiny, amazing cells." },
+                { instruction: "How do your cells know you should have curly hair?", visualHTML: `<div class="text-8xl">📖</div>`, options: ["They read the secret instruction book hidden inside you called DNA!", "They ask your mother", "They look in a mirror"], correctAnswer: "They read the secret instruction book hidden inside you called DNA!", successMsg: "Yes! DNA is your secret recipe book." },
+                { instruction: "Put your hand on your chest. What is thumping?", visualHTML: `<div class="text-8xl">❤️</div>`, options: ["Your heart! It is a strong pump that pushes blood all over your body", "A tiny drum playing music", "A frog jumping"], correctAnswer: "Your heart! It is a strong pump that pushes blood all over your body", successMsg: "Awesome! The drumming pump keeps you going." },
+                { instruction: "What happens inside your chest when you take a deep breath?", visualHTML: `<div class="text-8xl">🫁</div>`, options: ["Two cozy balloons called lungs fill up with air!", "Your stomach gets completely flat", "You whistle a tune"], correctAnswer: "Two cozy balloons called lungs fill up with air!", successMsg: "Great! Your breathing balloons are called lungs." },
+                { instruction: "Where does your sandwich go?", visualHTML: `<div class="text-8xl">🥪</div>`, options: ["Into your stomach, which mashes it up like a blender to get energy", "Into your legs to make you run", "It disappears by magic"], correctAnswer: "Into your stomach, which mashes it up like a blender to get energy", successMsg: "Perfect! The stomach is a food blender." }
+            ]},
+            { id: 8, title: "8. Stem: The Frame", icon: "🧠", subject: "Brain & Bones", characterId: "svg-ruru", questions: [
+                { instruction: "Who tells your fingers to wiggle?", visualHTML: `<div class="text-8xl">🧠</div>`, options: ["Your brain! It is the super-computer boss inside your head", "The wind outside", "Your toes"], correctAnswer: "Your brain! It is the super-computer boss inside your head", successMsg: "Ka pai! The brain is the boss of the body." },
+                { instruction: "Why aren't you wobbly like jelly?", visualHTML: `<div class="text-8xl">🦴</div>`, options: ["Because you have a hard, strong frame inside you made of bones!", "Because you drink milk", "Because you wear tight clothes"], correctAnswer: "Because you have a hard, strong frame inside you made of bones!", successMsg: "Yes! Your skeleton is your inner frame." },
+                { instruction: "How do your bones move?", visualHTML: `<div class="text-8xl">💪</div>`, options: ["They are pulled by stretchy, rubber-band ropes called muscles", "They roll around", "They use tiny wheels"], correctAnswer: "They are pulled by stretchy, rubber-band ropes called muscles", successMsg: "Awesome! Muscles are stretchy ropes." },
+                { instruction: "What is an Ecosystem?", visualHTML: `<div class="text-8xl">🌲</div>`, options: ["A giant neighborhood where plants, animals, and dirt share and help", "A tall building in the city", "A type of spaceship"], correctAnswer: "A giant neighborhood where plants, animals, and dirt share and help", successMsg: "Great! We all share the giant neighborhood." },
+                { instruction: "What happens if there are too many bugs in the garden?", visualHTML: `<div class="text-8xl">🐞</div>`, options: ["The birds come and eat them, so the garden stays in perfect balance", "The bugs eat the whole house", "The garden turns invisible"], correctAnswer: "The birds come and eat them, so the garden stays in perfect balance", successMsg: "Perfect! Nature loves perfect balance." }
+            ]},
+            { id: 9, title: "9. Stem: Protectors", icon: "🛡️", subject: "Health & Care", characterId: "svg-takahe", questions: [
+                { instruction: "What makes us sneeze and get a cold?", visualHTML: `<div class="text-8xl">🦠</div>`, options: ["Tiny, invisible bugs called germs that like to sneak inside", "Looking at the sun", "Eating too much sugar"], correctAnswer: "Tiny, invisible bugs called germs that like to sneak inside", successMsg: "Ka pai! Sneezing helps blow the germs away." },
+                { instruction: "How do we get better from a cold?", visualHTML: `<div class="text-8xl">🩸</div>`, options: ["Our body sends tiny, brave knights in our blood to chase germs away!", "We stay sick until summer", "We run really fast"], correctAnswer: "Our body sends tiny, brave knights in our blood to chase germs away!", successMsg: "Yes! White blood cells are brave knight defenders." },
+                { instruction: "Why do we get sweaty when we run?", visualHTML: `<div class="text-8xl">💦</div>`, options: ["It is the body's magic way of putting water on our skin to cool us down", "Because we drank too much", "Because the air is wet"], correctAnswer: "It is the body's magic way of putting water on our skin to cool us down", successMsg: "Awesome! Sweat is your body's air conditioner." },
+                { instruction: "Why do we shake when we are cold?", visualHTML: `<div class="text-8xl">🥶</div>`, options: ["It is the body's magic way of wiggling to make warm energy!", "Because we are scared of the snow", "Because our bones are rattling"], correctAnswer: "It is the body's magic way of wiggling to make warm energy!", successMsg: "Great! Shivering is your body's heater." },
+                { instruction: "Where are all the dinosaurs?", visualHTML: `<div class="text-8xl">🦖</div>`, options: ["They went extinct, which means there are none left to see", "They are hiding in the forest", "They went to the moon"], correctAnswer: "They went extinct, which means there are none left to see", successMsg: "Perfect. We must protect the animals we have today." }
+            ]},
+            { id: 10, title: "10. Bloom: Guardians", icon: "🌺", subject: "Kaitiakitanga", characterId: "svg-kakapo", questions: [
+                { instruction: "If you could discover a brand new animal, what would it look like?", visualHTML: `<div class="text-8xl">🐅</div>`, options: ["It would have tiger stripes and butterfly wings!", "It would look exactly like a shoe.", "It would be an invisible square."], correctAnswer: "It would have tiger stripes and butterfly wings!", successMsg: "Ka pai! What an amazing imagination!" },
+                { instruction: "If you see a little worm on the hot sidewalk, what do you do?", visualHTML: `<div class="text-8xl">🪱</div>`, options: ["I gently move it back to the cool, wet grass", "I step on it", "I yell at it"], correctAnswer: "I gently move it back to the cool, wet grass", successMsg: "Yes! Lending a helping hand to tiny friends." },
+                { instruction: "Should we be afraid of spiders and bees?", visualHTML: `<div class="text-8xl">🐝</div>`, options: ["No! We just give them space and respect the important jobs they do", "Yes, they are evil monsters", "We should trap them"], correctAnswer: "No! We just give them space and respect the important jobs they do", successMsg: "Awesome! Being brave and respectful." },
+                { instruction: "What is the most important rule of Biology?", visualHTML: `<div class="text-8xl">🌍</div>`, options: ["To be kind, gentle, and respectful to every single living thing", "To catch as many bugs as you can", "To pull leaves off trees"], correctAnswer: "To be kind, gentle, and respectful to every single living thing", successMsg: "Great! That is the beautiful Golden Rule." },
+                { instruction: "Who is the protector of the forests and the oceans?", visualHTML: `<div class="text-8xl">👑</div>`, options: ["I am! Because I am a Kaitiaki, a guardian of the Earth", "A giant robot", "Only the adults"], correctAnswer: "I am! Because I am a Kaitiaki, a guardian of the Earth", successMsg: "Perfect! You are an amazing guardian of nature." }
+            ]}
+        ];
+
+        function sanitizeForSpeech(text) {
+            let safeText = text;
+            const dictionary = {"Kia ora": "Hello", "Pīwakawaka": "Fantail bird", "Ka pai": "Good job", "Tino Pai Rawa Atu": "Excellent", "Kekeno": "New Zealand fur seal", "Kaitiaki": "Guardian", "Kaitiakitanga": "Guardianship"};
+            for (const [maori, english] of Object.entries(dictionary)) {
+                safeText = safeText.replace(new RegExp(maori, "gi"), english);
+            }
+            return safeText;
+        }
+
+        function speak(text) {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(sanitizeForSpeech(text));
+            if (currentVoice) utterance.voice = currentVoice;
+            utterance.rate = 0.85; utterance.pitch = 1.1; // Slightly slower, gentler voice for biology
+            
+            const box = document.getElementById('instruction-box');
+            if (box && GameState.currentScreen === 'level') {
+                utterance.onstart = () => box.classList.add('tts-active');
+                utterance.onend = () => box.classList.remove('tts-active');
+                utterance.onerror = () => box.classList.remove('tts-active');
+            }
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function burstNatureConfetti(x, y) {
+            const symbols = ['🍃', '🌸', '🐛', '🌱', '🦋', '✨', '🌼'];
+            for (let i = 0; i < 25; i++) {
+                let particle = document.createElement('div');
+                particle.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+                particle.className = 'particle text-4xl drop-shadow-md';
+                particle.style.left = x + 'px';
+                particle.style.top = y + 'px';
+                
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = 80 + Math.random() * 160;
+                particle.style.setProperty('--tx', `calc(-50% + ${Math.cos(angle) * velocity}px)`);
+                particle.style.setProperty('--ty', `calc(-50% + ${Math.sin(angle) * velocity}px)`);
+                particle.style.setProperty('--rot', `${Math.random() * 360}deg`);
+                
+                document.body.appendChild(particle);
+                setTimeout(() => particle.remove(), 900);
+            }
+        }
+
+        function renderHub() {
+            const container = document.getElementById('map-nodes');
+            container.innerHTML = '';
+            levelsData.forEach((level) => {
+                const isLocked = level.id > GameState.unlockedLevel;
+                const btn = document.createElement('button');
+                btn.className = `game-btn p-5 sm:p-7 rounded-3xl border-4 border-white text-left flex items-center gap-4 sm:gap-6 w-full ${isLocked ? 'bg-slate-200 level-locked text-slate-400' : 'bg-white hover:bg-emerald-50 shadow-lg'}`;
+                btn.innerHTML = `<div class="text-5xl sm:text-6xl drop-shadow-md">${isLocked ? '🔒' : level.icon}</div><div class="flex-1 min-w-0"><div class="font-black text-xl sm:text-3xl text-slate-800 truncate serif-heading">${level.title}</div><div class="text-base sm:text-lg font-bold uppercase tracking-wider mt-1 ${isLocked ? 'text-slate-400' : 'text-emerald-600'}">${isLocked ? 'Locked' : level.subject}</div></div>`;
+                if (!isLocked) btn.onclick = () => loadLevel(level);
+                container.appendChild(btn);
+            });
+        }
+
+        function loadLevel(level, isNextQuestion = false) {
+            GameState.currentLevelObj = level;
+            GameState.currentScreen = 'level';
+            
+            if (!isNextQuestion) {
+                GameState.currentQuestionIndex = 0;
+                document.getElementById('screen-hub').classList.replace('slide-in-right', 'slide-out-left');
+                document.getElementById('screen-level').classList.replace('slide-out-right', 'slide-in-right');
+            }
+            
+            const currentQ = level.questions[GameState.currentQuestionIndex];
+            
+            const progressContainer = document.getElementById('level-progress');
+            progressContainer.innerHTML = '';
+            for (let i = 0; i < level.questions.length; i++) {
+                const star = document.createElement('span');
+                star.innerText = '🌿';
+                star.className = `text-xl sm:text-2xl drop-shadow-sm ${i <= GameState.currentQuestionIndex ? 'star-filled text-emerald-500' : 'star-empty text-slate-300'}`;
+                progressContainer.appendChild(star);
+            }
+            
+            document.getElementById('level-instruction').innerText = currentQ.instruction;
+            document.getElementById('level-visual').innerHTML = currentQ.visualHTML;
+            document.getElementById('level-character').innerHTML = document.getElementById(level.characterId).innerHTML;
+            document.getElementById('level-character').className = 'animate-float';
+
+            const optionsContainer = document.getElementById('level-options');
+            optionsContainer.innerHTML = '';
+            
+            const colors = ['bg-emerald-100 border-emerald-300 text-emerald-900', 'bg-amber-100 border-amber-300 text-amber-900', 'bg-sky-100 border-sky-300 text-sky-900'];
+            currentQ.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = `game-btn ${colors[idx % colors.length]} hover:brightness-95 font-black text-xl sm:text-3xl py-5 px-6 sm:py-6 sm:px-8 rounded-3xl border-4 w-full h-auto min-h-[90px] whitespace-normal break-words leading-tight flex items-center justify-center shadow-lg relative overflow-hidden`;
+                btn.innerHTML = `<span class="relative z-10">${opt}</span>`;
+                btn.onclick = () => checkAnswer(opt, level, btn);
+                optionsContainer.appendChild(btn);
+            });
+            
+            document.getElementById('level-playarea').scrollTop = 0;
+        }
+
+        function checkAnswer(selected, level, btnElement) {
+            const currentQ = level.questions[GameState.currentQuestionIndex];
+            const allBtns = document.getElementById('level-options').querySelectorAll('button');
+            
+            if (selected === currentQ.correctAnswer) {
+                SoundManager.playSuccess();
+                allBtns.forEach(b => b.disabled = true);
+                
+                btnElement.className = "game-btn bg-emerald-400 border-emerald-500 text-slate-900 font-black text-xl sm:text-3xl py-5 px-6 sm:py-6 sm:px-8 rounded-3xl border-4 w-full scale-[1.03] sm:scale-105 h-auto min-h-[90px] whitespace-normal break-words leading-tight flex items-center justify-center z-10 transition-transform duration-300 shadow-2xl";
+                
+                const rect = btnElement.getBoundingClientRect();
+                burstNatureConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2);
+                
+                document.getElementById('level-character').classList.replace('animate-float', 'animate-bounce-fast');
+                speak(currentQ.successMsg);
+
+                if (GameState.currentQuestionIndex < level.questions.length - 1) {
+                    setTimeout(() => {
+                        const loader = document.getElementById('loading-overlay');
+                        loader.classList.remove('hidden');
+                        loader.classList.add('pointer-events-auto');
+                        setTimeout(() => loader.classList.remove('opacity-0'), 10);
+                        
+                        setTimeout(() => {
+                            GameState.currentQuestionIndex++; 
+                            loadLevel(level, true);
+                            loader.classList.add('opacity-0');
+                            loader.classList.remove('pointer-events-auto');
+                            setTimeout(() => loader.classList.add('hidden'), 300);
+                        }, 1200); 
+                    }, 1800);
+                } else {
+                    setTimeout(() => {
+                        if(level.id === 10) { 
+                            const modal = document.getElementById('modal-finale');
+                            modal.classList.remove('hidden'); 
+                            document.getElementById('finale-box').classList.remove('scale-90');
+                            speak("Tino Pai Rawa Atu! You are a brilliant guardian of the Earth!");
+                        } else {
+                            const modal = document.getElementById('modal-success');
+                            modal.classList.remove('hidden'); 
+                            document.getElementById('success-box').classList.remove('scale-90');
+                            speak("Ka pai! Super smart!");
+                            if (GameState.unlockedLevel === level.id) GameState.unlockedLevel++;
+                        }
+                    }, 1800);
+                }
+            } else {
+                SoundManager.playError();
+                
+                const originalClass = btnElement.className;
+                btnElement.className = "game-btn bg-rose-500 border-rose-600 text-white font-black text-xl sm:text-3xl py-5 px-6 sm:py-6 sm:px-8 rounded-3xl border-4 w-full h-auto min-h-[90px] whitespace-normal break-words leading-tight flex items-center justify-center shadow-lg";
+                
+                setTimeout(() => btnElement.className = originalClass, 600);
+
+                const charEl = document.getElementById('level-character');
+                charEl.classList.remove('animate-float');
+                void charEl.offsetWidth; 
+                charEl.classList.add('error-shake');
+                setTimeout(() => { charEl.classList.remove('error-shake'); charEl.classList.add('animate-float'); }, 400);
+
+                speak("Not quite! Let's think about nature and try again. " + currentQ.instruction);
+            }
+        }
+
+        window.onload = () => {
+            document.getElementById('btn-back')?.addEventListener('click', () => {
+                GameState.currentScreen = 'hub';
+                document.getElementById('screen-level').classList.replace('slide-in-right', 'slide-out-right');
+                document.getElementById('screen-hub').classList.replace('slide-out-left', 'slide-in-right');
+                window.speechSynthesis.cancel(); renderHub();
+            });
+            
+            document.getElementById('btn-next')?.addEventListener('click', () => {
+                document.getElementById('success-box').classList.add('scale-90');
+                setTimeout(() => document.getElementById('modal-success').classList.add('hidden'), 200);
+                document.getElementById('btn-back').click();
+            });
+
+            document.getElementById('btn-restart')?.addEventListener('click', () => {
+                document.getElementById('finale-box').classList.add('scale-90');
+                setTimeout(() => document.getElementById('modal-finale').classList.add('hidden'), 200);
+                GameState.unlockedLevel = 1;
+                document.getElementById('btn-back').click();
+            });
+            
+            document.getElementById('btn-speech')?.addEventListener('click', () => {
+                if (GameState.currentScreen === 'hub') speak(document.getElementById('hub-instruction').innerText);
+                else if (GameState.currentScreen === 'level') speak(GameState.currentLevelObj.questions[GameState.currentQuestionIndex].instruction);
+            });
+            
+            document.getElementById('btn-educator')?.addEventListener('click', () => {
+                document.getElementById('modal-educator').classList.remove('hidden');
+                setTimeout(() => document.getElementById('educator-box').classList.remove('scale-90'), 10);
+            });
+            
+            document.getElementById('btn-close-educator')?.addEventListener('click', () => {
+                document.getElementById('educator-box').classList.add('scale-90');
+                setTimeout(() => document.getElementById('modal-educator').classList.add('hidden'), 200);
+            });
+            
+            document.getElementById('btn-music')?.addEventListener('click', () => SoundManager.toggleMusic());
+            document.body.addEventListener('click', (e) => { if (e.target.closest('.game-btn') && e.target.id !== 'btn-music') SoundManager.playClick(); });
+            
+            renderHub();
+        };
+    </script>
+</body>
+</html>
